@@ -30,7 +30,23 @@
 
 <body>
 
-    <div class="container">
+        <section id="loginScreen" class="login-screen">
+        <form id="loginForm" class="login-card">
+            <div class="login-brand">TRA TỔ BAY</div>
+            <h1>Đăng nhập</h1>
+            <p class="login-description">Đăng nhập để sử dụng công cụ tra cứu tổ bay.</p>
+
+            <label for="loginUsername">Tài khoản</label>
+            <input id="loginUsername" name="username" type="text" autocomplete="username" required>
+
+            <label for="loginPassword">Mật khẩu</label>
+            <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+
+            <button id="loginButton" type="submit">ĐĂNG NHẬP</button>
+            <p id="loginMessage" class="login-message" role="alert" aria-live="polite"></p>
+        </form>
+    </section>
+    <div id="appContent" class="container" hidden>
 
 
        
@@ -45,6 +61,8 @@
                 KIỂM TRA ĐỔI TỔ THEO CẶP CHUYẾN BAY
             </div>
 
+            <button id="logoutBtn" class="logout-button" type="button">ĐĂNG XUẤT</button>
+
         </header>
 
 
@@ -56,7 +74,7 @@
                 for="excelFile"
                 class="upload-button"
             >
-                📂 TẢI MANUAL FILE CREW LIST
+                📂 UPLOAD CREWLIST MANUAL
             </label>
 
             <input
@@ -214,10 +232,6 @@
 
 
     </div>
-
-
-   
-
     <script src="xlsx.full.min.js"></script>
 
 
@@ -317,3 +331,7 @@
 </body>
 
 </html>
+
+
+
+
