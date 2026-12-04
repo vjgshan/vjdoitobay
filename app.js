@@ -1,237 +1,193 @@
 // =========================================================
-// CREW LIST - CREW PAIRING CHECK
+// CREW LIST APP + WEBSITE-ONLY USERNAME LOGIN
 // =========================================================
+
+const SUPABASE_URL = "https://sowppuoliusghxjfgbyp.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_2KhjlXnIVP30dNUrsIVhCg_Hal6Aiw0";
+const SESSION_STORAGE_KEY = "crewweb_session";
+const SUPABASE_API = SUPABASE_URL + "/functions/v1/get-crewlist";
 
 let flights = [];
+let activeAuthUserId = null;
+let crewWebSession = null;
 
+const excelFile = document.getElementById("excelFile");
+const fileName = document.getElementById("fileName");
+const statusBox = document.getElementById("status");
+const departureInput = document.getElementById("departureFlight");
+const arrivalInput = document.getElementById("arrivalFlight");
+const checkBtn = document.getElementById("checkBtn");
+const resultBox = document.getElementById("result");
+const hanPairBtn = document.getElementById("hanPairBtn");
+const loginScreen = document.getElementById("loginScreen");
+const loginForm = document.getElementById("loginForm");
+const loginUsername = document.getElementById("loginUsername");
+const loginPassword = document.getElementById("loginPassword");
+const loginButton = document.getElementById("loginButton");
+const loginMessage = document.getElementById("loginMessage");
+const appContent = document.getElementById("appContent");
+const logoutBtn = document.getElementById("logoutBtn");
 
-// =========================================================
-// GET ELEMENTS
-// =========================================================
-
-const excelFile =
-    document.getElementById("excelFile");
-
-const fileName =
-    document.getElementById("fileName");
-
-const statusBox =
-    document.getElementById("status");
-
-const departureInput =
-    document.getElementById("departureFlight");
-
-const arrivalInput =
-    document.getElementById("arrivalFlight");
-
-const checkBtn =
-    document.getElementById("checkBtn");
-
-const resultBox =
-    document.getElementById("result");
-
-
-// =========================================================
-// HAN PAIR BUTTON
-// =========================================================
-
-const hanPairBtn =
-    document.getElementById("hanPairBtn");
-
-
-// =========================================================
-// LOAD EXCEL
-// =========================================================
-
-if (excelFile) {
-
-    excelFile.addEventListener(
-        "change",
-        function (event) {
-
-            const file =
-                event.target.files[0];
-
-            if (!file) {
-                return;
-            }
-
-            fileName.textContent =
-                file.name;
-
-            statusBox.innerHTML =
-                "⏳ Đang đọc Crew List...";
-
-
-            const reader =
-                new FileReader();
-
-
-            reader.onload =
-                function (e) {
-
-                    try {
-
-                        const workbook =
-                            XLSX.read(
-                                e.target.result,
-                                {
-                                    type: "array",
-                                    cellDates: false
-                                }
-                            );
-
-
-                        const sheet =
-                            workbook.Sheets[
-                                workbook.SheetNames[0]
-                            ];
-
-
-                        const rows =
-                            XLSX.utils.sheet_to_json(
-                                sheet,
-                                {
-                                    header: 1,
-                                    defval: ""
-                                }
-                            );
-
-
-                        parseCrewList(rows);
-
-                    }
-                    catch (error) {
-
-                        console.error(
-                            "Excel error:",
-                            error
-                        );
-
-                        flights = [];
-
-                        statusBox.innerHTML =
-                            "❌ Không thể đọc file Excel.";
-
-                    }
-
-                };
-
-
-            reader.readAsArrayBuffer(file);
-
-        }
-    );
-
+function readCrewWebSession() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || "null");
+        if (saved?.accessToken && saved?.expiresAt && Date.parse(saved.expiresAt) > Date.now()) return saved;
+    } catch (error) {
+        console.warn("Could not read login session:", error);
+    }
+    localStorage.removeItem(SESSION_STORAGE_KEY);
+    return null;
 }
 
+function showSignedOut() {
+    activeAuthUserId = null;
+    crewWebSession = null;
+    localStorage.removeItem(SESSION_STORAGE_KEY);
+    appContent.hidden = true;
+    loginScreen.hidden = false;
+    loginPassword.value = "";
+    loginMessage.textContent = "";
+}
 
-// ======================================
-// AUTO LOAD CREW LIST FROM SUPABASE
-// ======================================
+async function showSignedIn(session) {
+    if (!session?.accessToken || !session?.expiresAt || Date.parse(session.expiresAt) <= Date.now()) {
+        showSignedOut();
+        return;
+    }
 
-const SUPABASE_API =
-    "https://sowppuoliusghxjfgbyp.supabase.co/functions/v1/get-crewlist";
+    crewWebSession = session;
+    loginScreen.hidden = true;
+    appContent.hidden = false;
 
-const SUPABASE_ANON_KEY =
-    "sb_publishable_2KhjlXnIVP30dNUrsIVhCg_Hal6Aiw0";
+    if (activeAuthUserId !== session.username) {
+        activeAuthUserId = session.username;
+        await loadLatestCrewList();
+    }
+}
 
+if (excelFile) {
+    excelFile.addEventListener("change", (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        fileName.textContent = file.name;
+        statusBox.textContent = "⏳ Đang đọc Crew List...";
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const workbook = XLSX.read(e.target.result, { type: "array", cellDates: false });
+                const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+                parseCrewList(rows);
+            } catch (error) {
+                console.error("Excel error:", error);
+                flights = [];
+                statusBox.textContent = "❌ Không thể đọc file Excel.";
+            }
+        };
+        reader.readAsArrayBuffer(file);
+    });
+}
 
 async function loadLatestCrewList() {
-
     try {
+        statusBox.textContent = "⏳ Đang kết nối Crew List...";
+        const accessToken = crewWebSession?.accessToken;
+        if (!accessToken) throw new Error("Vui lòng đăng nhập lại.");
 
-        statusBox.textContent =
-            "⏳ Đang kết nối Crew List...";
-
-        // 1. Request signed URL
         const apiResponse = await fetch(SUPABASE_API, {
             method: "GET",
             headers: {
-                "apikey": SUPABASE_ANON_KEY
+                "apikey": SUPABASE_ANON_KEY,
+                "Authorization": "Bearer " + accessToken
             },
             cache: "no-store"
         });
-
-        if (!apiResponse.ok) {
-            throw new Error(
-                "API Error: " + apiResponse.status
-            );
-        }
+        if (!apiResponse.ok) throw new Error("API Error: " + apiResponse.status);
 
         const apiData = await apiResponse.json();
+        if (!apiData.success || !apiData.signedUrl) throw new Error("Không lấy được Crew List URL");
 
-        if (!apiData.success || !apiData.signedUrl) {
-            throw new Error("Không lấy được Crew List URL");
-        }
+        statusBox.textContent = "⏳ Đang tải Crew List mới nhất...";
+        const excelResponse = await fetch(apiData.signedUrl, { cache: "no-store" });
+        if (!excelResponse.ok) throw new Error("Không tải được file Excel");
 
-        // 2. Download Excel
-        statusBox.textContent =
-            "⏳ Đang tải Crew List mới nhất...";
-
-        const excelResponse = await fetch(
-            apiData.signedUrl,
-            { cache: "no-store" }
-        );
-
-        if (!excelResponse.ok) {
-            throw new Error("Không tải được file Excel");
-        }
-
-        const arrayBuffer =
-            await excelResponse.arrayBuffer();
-
-        // 3. Read Excel
-        const workbook = XLSX.read(
-            arrayBuffer,
-            {
-                type: "array",
-                cellDates: false
-            }
-        );
-
-        const sheet = workbook.Sheets[
-            workbook.SheetNames[0]
-        ];
-
-        const rows = XLSX.utils.sheet_to_json(
-            sheet,
-            {
-                header: 1,
-                defval: ""
-            }
-        );
-
-        // 4. Update filename
-        fileName.textContent =
-            apiData.fileName + " (AUTO SYNC)";
-
-        // 5. Use existing parser
+        const workbook = XLSX.read(await excelResponse.arrayBuffer(), { type: "array", cellDates: false });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+        fileName.textContent = `${apiData.fileName || "crewlist.xlsx"} (AUTO SYNC)`;
         parseCrewList(rows);
-
         console.log("Crew List synchronized!");
-
     } catch (error) {
-
-        console.error(
-            "AUTO SYNC ERROR:",
-            error
-        );
-
-        statusBox.textContent =
-            "⚠️ Không thể tự động tải Crew List. Vui lòng tải file thủ công.";
-
+        console.error("AUTO SYNC ERROR:", error);
+        statusBox.textContent = "⚠️ Không thể tự động tải Crew List. Vui lòng tải file thủ công.";
     }
-
 }
 
+loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    loginMessage.textContent = "";
+    loginButton.disabled = true;
+    loginButton.textContent = "ĐANG ĐĂNG NHẬP...";
 
-// Automatically load when opening website
-loadLatestCrewList();
+    try {
+        const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/login_crew_web", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "apikey": SUPABASE_ANON_KEY,
+                "Authorization": "Bearer " + SUPABASE_ANON_KEY
+            },
+            body: JSON.stringify({ p_username: loginUsername.value.trim(), p_password: loginPassword.value })
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success || !result.accessToken || !result.expiresAt) {
+            loginMessage.textContent = "Tài khoản hoặc mật khẩu chưa đúng. Vui lòng thử lại.";
+            return;
+        }
+
+        const session = {
+            username: loginUsername.value.trim(),
+            accessToken: result.accessToken,
+            expiresAt: result.expiresAt
+        };
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+        await showSignedIn(session);
+    } catch (error) {
+        console.error("Login error:", error);
+        loginMessage.textContent = "Không kết nối được dịch vụ đăng nhập. Vui lòng thử lại.";
+    } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = "ĐĂNG NHẬP";
+    }
+});
+
+logoutBtn.addEventListener("click", async () => {
+    const token = crewWebSession?.accessToken;
+    showSignedOut();
+    if (!token) return;
+    try {
+        await fetch(SUPABASE_URL + "/rest/v1/rpc/logout_crew_web", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "apikey": SUPABASE_ANON_KEY,
+                "Authorization": "Bearer " + SUPABASE_ANON_KEY
+            },
+            body: JSON.stringify({ p_token: token })
+        });
+    } catch (error) {
+        console.warn("Could not revoke web session:", error);
+    }
+});
+
+crewWebSession = readCrewWebSession();
+if (crewWebSession) showSignedIn(crewWebSession);
+else showSignedOut();
 
 
 // =========================================================
-// NORMALIZE HEADER
+// 
 // =========================================================
 
 function normalizeHeader(value) {
@@ -5049,4 +5005,9 @@ if (
     );
 
 }
+
+
+
+
+
 
