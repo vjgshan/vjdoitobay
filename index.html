@@ -1,337 +1,2019 @@
-<!DOCTYPE html>
-<html lang="vi">
+/* =========================================================
+   CREW CHECK
+   VIETJET SKY BACKGROUND
+   ========================================================= */
 
-<head>
-    <meta charset="UTF-8">
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
 
-    <meta
-        name="mobile-web-app-capable"
-        content="yes"
-    >
+/* =========================================================
+   ROOT
+   ========================================================= */
 
-    <meta
-        name="apple-mobile-web-app-capable"
-        content="yes"
-    >
+:root {
 
-    <title>TRA TỔ BAY</title>
+    --vj-red: #e21b23;
+    --vj-red-dark: #c9141b;
 
-    <link
-        rel="stylesheet"
-        href="style.css"
-    >
-</head>
+    --navy: #142b47;
+    --navy-light: #244463;
 
+    --text: #142b47;
+    --text-light: #66788a;
 
-<body>
+    --white: #ffffff;
 
-        <section id="loginScreen" class="login-screen">
-        <form id="loginForm" class="login-card">
-            <div class="login-brand">TRA TỔ BAY</div>
-            <h1>Đăng nhập</h1>
-            <p class="login-description">Đăng nhập để sử dụng công cụ tra cứu tổ bay.</p>
+    --border: rgba(20, 43, 71, 0.12);
 
-            <label for="loginUsername">Tài khoản</label>
-            <input id="loginUsername" name="username" type="text" autocomplete="username" required>
+    --success: #159447;
+    --success-bg: #effaf3;
 
-            <label for="loginPassword">Mật khẩu</label>
-            <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+    --danger: #d94316;
+    --danger-bg: #fff4ed;
 
-            <button id="loginButton" type="submit">ĐĂNG NHẬP</button>
-            <p id="loginMessage" class="login-message" role="alert" aria-live="polite"></p>
-        </form>
-    </section>
-    <div id="appContent" class="container" hidden>
+    --shadow:
+        0 8px 30px
+        rgba(18, 49, 78, 0.14);
 
+    --shadow-lg:
+        0 15px 45px
+        rgba(18, 49, 78, 0.20);
 
-       
+}
 
-        <header class="header">
 
-            <div class="title">
-                TRA TỔ BAY
-            </div>
+/* =========================================================
+   RESET
+   ========================================================= */
 
-            <div class="subtitle">
-                KIỂM TRA ĐỔI TỔ THEO CẶP CHUYẾN BAY
-            </div>
+* {
 
-            <button id="logoutBtn" class="logout-button" type="button">ĐĂNG XUẤT</button>
+    box-sizing: border-box;
 
-        </header>
+    margin: 0;
 
+    padding: 0;
 
-       
+}
 
-        <section class="upload-section">
 
-            <label
-                for="excelFile"
-                class="upload-button"
-            >
-                📂 UPLOAD CREWLIST MANUAL
-            </label>
+html {
 
-            <input
-                type="file"
-                id="excelFile"
-                accept=".xlsx,.xls"
-                hidden
-            >
+    min-height: 100%;
 
-            <span
-                id="fileName"
-                class="file-name"
-            >
-                Chưa chọn file
-            </span>
+    scroll-behavior: smooth;
 
-        </section>
+}
 
 
-   
+body {
 
-        <div
-            id="status"
-            class="status"
-        >
-            Vui lòng tải file Crew List.
-        </div>
+    min-height: 100vh;
 
+    font-family:
+        "Inter",
+        Arial,
+        Helvetica,
+        sans-serif;
 
-       
+    color: var(--text);
 
-        <section class="search-section">
+    background:
+        #dcecf4;
 
+    -webkit-font-smoothing: antialiased;
 
-       
+}
 
-            <div class="search-box">
 
-                <label for="departureFlight">
-                    TỔ BAY ĐI
-                </label>
+/* =========================================================
+   BACKGROUND IMAGE
+   ========================================================= */
 
+body::before {
 
-                <div class="input-wrapper">
+    content: "";
 
-                    <span class="prefix">
-                        VJ
-                    </span>
+    position: fixed;
 
+    inset: -20px;
 
-                    <input
-                        type="tel"
-                        id="departureFlight"
-                        name="departureFlight"
-                        placeholder="567"
-                        inputmode="numeric"
-                        pattern="[0-9]*"
-                        maxlength="4"
-                        autocomplete="off"
-                        autocorrect="off"
-                        autocapitalize="off"
-                        spellcheck="false"
-                        enterkeyhint="next"
-                    >
+    z-index: -3;
 
-                </div>
+    background-image:
+        url("vietjet-bg.png");
 
-            </div>
+    background-size: cover;
 
+    background-position:
+        center center;
 
-          
+    background-repeat: no-repeat;
 
-            <div class="arrow">
-                →
-            </div>
+    filter:
+        blur(5px);
 
+    transform: scale(1.04);
 
-           
+}
 
-            <div class="search-box">
 
-                <label for="arrivalFlight">
-                    TỔ BAY ĐẾN
-                </label>
+/* =========================================================
+   WHITE / BLUE OVERLAY
+   ========================================================= */
 
+body::after {
 
-                <div class="input-wrapper">
+    content: "";
 
-                    <span class="prefix">
-                        VJ
-                    </span>
+    position: fixed;
 
+    inset: 0;
 
-                    <input
-                        type="tel"
-                        id="arrivalFlight"
-                        name="arrivalFlight"
-                        placeholder="464"
-                        inputmode="numeric"
-                        pattern="[0-9]*"
-                        maxlength="4"
-                        autocomplete="off"
-                        autocorrect="off"
-                        autocapitalize="off"
-                        spellcheck="false"
-                        enterkeyhint="search"
-                    >
+    z-index: -2;
 
-                </div>
+    pointer-events: none;
 
-            </div>
+    background:
 
+        linear-gradient(
+            180deg,
+            rgba(255,255,255,0.72) 0%,
+            rgba(255,255,255,0.56) 38%,
+            rgba(239,248,252,0.72) 100%
+        );
 
-        </section>
+}
 
 
-        
+/* =========================================================
+   CONTAINER
+   ========================================================= */
 
-        <div class="check-section">
+.container {
 
-            <button
-                id="checkBtn"
-                class="check-button"
-                type="button"
-            >
-                KIỂM TRA TỔ BAY
-            </button>
+    width:
+        min(
+            1120px,
+            calc(100% - 32px)
+        );
 
-        </div>
+    margin:
+        0 auto;
 
-<div class="check-section">
+    padding:
+        25px
+        0
+        70px;
 
-    <button
-        id="hanPairBtn"
-        class="han-pair-button"
-        type="button"
-    >
-        TRA LỊCH ĐỔI TỔ BAY
-    </button>
+}
 
-</div>
-       
-        <section
-            id="result"
-            class="result"
-        >
 
-            <div class="result-empty">
+/* =========================================================
+   HEADER
+   ========================================================= */
 
-                Copyright © 2026 by Doan Tran Nam Hieu - VJGS HAN
+.header {
 
-            </div>
+    padding:
+        14px
+        10px
+        25px;
 
-        </section>
+    text-align: center;
 
+}
 
-    </div>
-    <script src="xlsx.full.min.js"></script>
 
+.title {
 
-   
+    color: var(--vj-red);
 
-    <script src="app.js"></script>
+    font-size: 34px;
 
+    font-weight: 800;
 
-   
+    letter-spacing: -0.8px;
 
-    <script>
+    text-shadow:
+        0 2px 8px
+        rgba(255,255,255,0.8);
 
+}
 
-        const departureInput =
-            document.getElementById(
-                "departureFlight"
+
+.subtitle {
+
+    margin-top: 7px;
+
+    color: var(--navy);
+
+    font-size: 12px;
+
+    font-weight: 700;
+
+    letter-spacing: 0.6px;
+
+}
+
+
+/* red line */
+
+.header::after {
+
+    content: "";
+
+    display: block;
+
+    width: 55px;
+
+    height: 4px;
+
+    margin:
+        15px auto 0;
+
+    border-radius: 20px;
+
+    background:
+        var(--vj-red);
+
+    box-shadow:
+        0 3px 8px
+        rgba(226,27,35,0.25);
+
+}
+
+
+/* =========================================================
+   UPLOAD
+   ========================================================= */
+
+.upload-section {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    margin-bottom: 15px;
+
+}
+
+
+.upload-button {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-height: 45px;
+
+    padding:
+        0 22px;
+
+    border-radius: 9px;
+
+    background:
+        var(--vj-red);
+
+    color: white;
+
+    font-size: 12px;
+
+    font-weight: 800;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 6px 18px
+        rgba(226,27,35,0.25);
+
+    transition:
+        .18s ease;
+
+}
+
+
+.upload-button:hover {
+
+    background:
+        var(--vj-red-dark);
+
+    transform:
+        translateY(-1px);
+
+}
+
+
+.file-name {
+
+    max-width: 420px;
+
+    padding:
+        10px
+        15px;
+
+    background:
+        rgba(255,255,255,0.82);
+
+    backdrop-filter:
+        blur(12px);
+
+    -webkit-backdrop-filter:
+        blur(12px);
+
+    border:
+        1px solid
+        rgba(255,255,255,0.85);
+
+    border-radius: 9px;
+
+    color:
+        var(--text-light);
+
+    font-size: 12px;
+
+    white-space: nowrap;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    box-shadow:
+        0 4px 15px
+        rgba(20,43,71,0.08);
+
+}
+
+
+/* =========================================================
+   STATUS
+   ========================================================= */
+
+.status {
+
+    width: 100%;
+
+    margin-bottom: 24px;
+
+    padding:
+        13px
+        18px;
+
+    background:
+        rgba(255,255,255,0.82);
+
+    backdrop-filter:
+        blur(14px);
+
+    -webkit-backdrop-filter:
+        blur(14px);
+
+    border:
+        1px solid
+        rgba(255,255,255,0.9);
+
+    border-radius: 12px;
+
+    color:
+        var(--text-light);
+
+    text-align: center;
+
+    font-size: 12px;
+
+    line-height: 1.6;
+
+    box-shadow:
+        var(--shadow);
+
+}
+
+
+.status b {
+
+    color:
+        var(--vj-red);
+
+}
+
+
+.status small {
+
+    display: block;
+
+    margin-top: 3px;
+
+    color:
+        #718096;
+
+}
+
+
+/* =========================================================
+   SEARCH CARD
+   ========================================================= */
+
+.search-section {
+
+    display: grid;
+
+    grid-template-columns:
+        1fr
+        60px
+        1fr;
+
+    align-items: end;
+
+    gap: 14px;
+
+    max-width: 900px;
+
+    margin:
+        0 auto;
+
+    padding:
+        25px;
+
+    background:
+        rgba(255,255,255,0.78);
+
+    backdrop-filter:
+        blur(18px);
+
+    -webkit-backdrop-filter:
+        blur(18px);
+
+    border:
+        1px solid
+        rgba(255,255,255,0.9);
+
+    border-radius: 20px;
+
+    box-shadow:
+        var(--shadow-lg);
+
+}
+
+
+/* =========================================================
+   SEARCH LABEL
+   ========================================================= */
+
+.search-box label {
+
+    display: block;
+
+    margin-bottom: 9px;
+
+    color:
+        var(--navy);
+
+    font-size: 12px;
+
+    font-weight: 800;
+
+    text-align: center;
+
+    letter-spacing: 0.8px;
+
+}
+
+
+/* =========================================================
+   INPUT
+   ========================================================= */
+
+.input-wrapper {
+
+    display: flex;
+
+    width: 100%;
+
+    height: 60px;
+
+    overflow: hidden;
+
+    background:
+        rgba(255,255,255,0.94);
+
+    border:
+        2px solid
+        rgba(20,43,71,0.12);
+
+    border-radius: 11px;
+
+    transition:
+        border-color .18s ease,
+        box-shadow .18s ease;
+
+}
+
+
+.input-wrapper:focus-within {
+
+    border-color:
+        var(--vj-red);
+
+    box-shadow:
+        0 0 0 4px
+        rgba(226,27,35,0.10);
+
+}
+
+
+/* =========================================================
+   VJ
+   ========================================================= */
+
+.prefix {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 62px;
+
+    flex-shrink: 0;
+
+    background:
+        linear-gradient(
+            180deg,
+            #fff8f8,
+            #ffeded
+        );
+
+    border-right:
+        1px solid
+        rgba(226,27,35,0.12);
+
+    color:
+        var(--vj-red);
+
+    font-size: 18px;
+
+    font-weight: 800;
+
+}
+
+
+/* =========================================================
+   FLIGHT NUMBER
+   ========================================================= */
+
+.input-wrapper input {
+
+    width: 100%;
+
+    min-width: 0;
+
+    border: none;
+
+    outline: none;
+
+    background:
+        transparent;
+
+    color:
+        var(--navy);
+
+    font-family:
+        inherit;
+
+    font-size: 27px;
+
+    font-weight: 800;
+
+    text-align: center;
+
+    letter-spacing: 1px;
+
+}
+
+
+.input-wrapper input::placeholder {
+
+    color:
+        #aeb9c5;
+
+    opacity: 1;
+
+}
+
+
+/* =========================================================
+   ARROW
+   ========================================================= */
+
+.arrow {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    height: 60px;
+
+    color:
+        var(--vj-red);
+
+    font-size: 30px;
+
+    font-weight: 700;
+
+}
+
+
+/* =========================================================
+   CHECK BUTTON
+   ========================================================= */
+
+.check-section {
+
+    display: flex;
+
+    justify-content: center;
+
+    margin:
+        20px
+        0
+        25px;
+
+}
+
+
+.check-button {
+
+    min-width: 250px;
+
+    min-height: 50px;
+
+    padding:
+        0 28px;
+
+    border: none;
+
+    border-radius: 9px;
+
+    background:
+        var(--vj-red);
+
+    color: white;
+
+    font-family:
+        inherit;
+
+    font-size: 12px;
+
+    font-weight: 800;
+
+    letter-spacing: .5px;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 8px 20px
+        rgba(226,27,35,0.28);
+
+    transition:
+        .18s ease;
+
+}
+
+
+.check-button:hover {
+
+    background:
+        var(--vj-red-dark);
+
+    transform:
+        translateY(-2px);
+
+    box-shadow:
+        0 11px 25px
+        rgba(226,27,35,0.32);
+
+}
+
+
+.check-button:active {
+
+    transform:
+        translateY(0);
+
+}
+
+
+/* =========================================================
+   RESULT
+   ========================================================= */
+
+.result {
+
+    width: 100%;
+
+}
+
+
+.result-empty {
+
+    max-width: 700px;
+
+    margin:
+        0 auto;
+
+    padding:
+        25px 20px;
+
+    background:
+        rgba(255,255,255,0.78);
+
+    backdrop-filter:
+        blur(14px);
+
+    -webkit-backdrop-filter:
+        blur(14px);
+
+    border:
+        1px solid
+        rgba(255,255,255,0.9);
+
+    border-radius:
+        14px;
+
+    color:
+        var(--text-light);
+
+    text-align:
+        center;
+
+    font-size:
+        12px;
+
+    line-height:
+        1.7;
+
+    box-shadow:
+        var(--shadow);
+
+}
+
+
+/* =========================================================
+   RESULT CARD
+   ========================================================= */
+
+.result-card {
+
+    width: 100%;
+
+    margin-top: 17px;
+
+    overflow: hidden;
+
+    background:
+        rgba(255,255,255,0.94);
+
+    border:
+        1px solid
+        rgba(255,255,255,0.9);
+
+    border-radius:
+        16px;
+
+    box-shadow:
+        var(--shadow-lg);
+
+}
+
+
+/* =========================================================
+   RESULT HEADER
+   ========================================================= */
+
+.result-header {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    min-height: 72px;
+
+    padding:
+        15px
+        21px;
+
+    background:
+        linear-gradient(
+            100deg,
+            #132d4b,
+            #1d4568
+        );
+
+    color:
+        white;
+
+}
+
+
+.result-title {
+
+    color:
+        white;
+
+    font-size:
+        18px;
+
+    font-weight:
+        800;
+
+}
+
+
+.result-subtitle {
+
+    margin-top:
+        4px;
+
+    color:
+        rgba(255,255,255,0.72);
+
+    font-size:
+        11px;
+
+    font-weight:
+        600;
+
+}
+
+
+/* =========================================================
+   CREW LIST
+   ========================================================= */
+
+.crew-list {
+
+    background:
+        rgba(255,255,255,0.95);
+
+}
+
+
+.crew-member {
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    min-height:
+        48px;
+
+    padding:
+        9px 16px;
+
+    border-bottom:
+        1px solid
+        rgba(20,43,71,0.07);
+
+}
+
+
+.crew-member:last-child {
+
+    border-bottom:
+        none;
+
+}
+
+
+.crew-member:hover {
+
+    background:
+        #fff7f7;
+
+}
+
+
+.crew-role {
+
+    width:
+        58px;
+
+    flex-shrink:
+        0;
+
+    color:
+        var(--vj-red);
+
+    font-size:
+        11px;
+
+    font-weight:
+        800;
+
+}
+
+
+.crew-name {
+
+    color:
+        var(--navy);
+
+    font-size:
+        13px;
+
+    font-weight:
+        600;
+
+}
+
+
+.crew-source-flight {
+
+    color:
+        var(--vj-red);
+
+}
+
+
+.crew-source-hn {
+
+    color:
+        #697586;
+
+}
+
+
+/* =========================================================
+   CHANGE RESULT
+   ========================================================= */
+
+.change-result {
+
+    width: 100%;
+
+    margin-top:
+        17px;
+
+    padding:
+        28px 23px;
+
+    background:
+        rgba(255,248,242,0.93);
+
+    backdrop-filter:
+        blur(12px);
+
+    -webkit-backdrop-filter:
+        blur(12px);
+
+    border:
+        1px solid
+        rgba(255,173,123,0.75);
+
+    border-radius:
+        16px;
+
+    box-shadow:
+        var(--shadow);
+
+}
+
+
+.change-icon {
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    width:
+        48px;
+
+    height:
+        48px;
+
+    margin-bottom:
+        13px;
+
+    border-radius:
+        50%;
+
+    background:
+        var(--vj-red);
+
+    color:
+        white;
+
+    font-size:
+        21px;
+
+}
+
+
+.change-title {
+
+    color:
+        var(--danger);
+
+    font-size:
+        24px;
+
+    font-weight:
+        800;
+
+}
+
+
+.change-detail {
+
+    margin-top:
+        7px;
+
+    color:
+        #b54724;
+
+    font-size:
+        12px;
+
+    font-weight:
+        600;
+
+}
+
+
+/* =========================================================
+   NO CHANGE
+   ========================================================= */
+
+.no-change {
+
+    width:
+        100%;
+
+    margin-top:
+        17px;
+
+    padding:
+        32px 20px;
+
+    background:
+        rgba(244,253,247,0.94);
+
+    backdrop-filter:
+        blur(12px);
+
+    -webkit-backdrop-filter:
+        blur(12px);
+
+    border:
+        1px solid
+        #b7dfc5;
+
+    border-radius:
+        16px;
+
+    text-align:
+        center;
+
+    box-shadow:
+        var(--shadow);
+
+}
+
+
+.no-change-icon {
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    width:
+        52px;
+
+    height:
+        52px;
+
+    margin:
+        0 auto 13px;
+
+    border-radius:
+        50%;
+
+    background:
+        var(--success);
+
+    color:
+        white;
+
+}
+
+
+.no-change-title {
+
+    color:
+        var(--success);
+
+    font-size:
+        24px;
+
+    font-weight:
+        800;
+
+}
+
+
+.no-change-detail {
+
+    margin-top:
+        7px;
+
+    color:
+        #60756a;
+
+    font-size:
+        12px;
+
+    line-height:
+        1.7;
+
+}
+
+
+/* =========================================================
+   DIFFERENCE
+   ========================================================= */
+
+.difference {
+
+    margin-top:
+        17px;
+
+    padding:
+        17px;
+
+    background:
+        rgba(255,255,255,0.94);
+
+    backdrop-filter:
+        blur(12px);
+
+    -webkit-backdrop-filter:
+        blur(12px);
+
+    border:
+        1px solid
+        rgba(20,43,71,0.10);
+
+    border-radius:
+        13px;
+
+    box-shadow:
+        var(--shadow);
+
+}
+
+
+.difference-title {
+
+    margin-bottom:
+        9px;
+
+    color:
+        var(--navy);
+
+    font-size:
+        11px;
+
+    font-weight:
+        800;
+
+    letter-spacing:
+        .6px;
+
+}
+
+
+.difference-row {
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    gap:
+        10px;
+
+    padding:
+        9px 4px;
+
+    border-bottom:
+        1px solid
+        #edf0f3;
+
+    font-size:
+        12px;
+
+}
+
+
+.difference-row:last-child {
+
+    border-bottom:
+        none;
+
+}
+
+
+.removed {
+
+    color:
+        var(--danger);
+
+    font-weight:
+        700;
+
+}
+
+
+.added {
+
+    color:
+        var(--success);
+
+    font-weight:
+        700;
+
+}
+
+
+/* =========================================================
+   ERROR
+   ========================================================= */
+
+.notfound {
+
+    margin-top:
+        17px;
+
+    padding:
+        18px;
+
+    background:
+        rgba(255,245,245,0.94);
+
+    border:
+        1px solid
+        #efb8bb;
+
+    border-radius:
+        13px;
+
+    color:
+        var(--vj-red);
+
+    text-align:
+        center;
+
+    font-size:
+        12px;
+
+    font-weight:
+        700;
+
+    box-shadow:
+        var(--shadow);
+
+}
+
+
+/* =========================================================
+   SCROLLBAR
+   ========================================================= */
+
+::-webkit-scrollbar {
+
+    width:
+        8px;
+
+}
+
+
+::-webkit-scrollbar-track {
+
+    background:
+        rgba(255,255,255,0.3);
+
+}
+
+
+::-webkit-scrollbar-thumb {
+
+    background:
+        rgba(20,43,71,0.25);
+
+    border-radius:
+        20px;
+
+}
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (
+    max-width: 768px
+) {
+
+    body::before {
+
+        background-position:
+            center center;
+
+        filter:
+            blur(6px);
+
+    }
+
+
+    body::after {
+
+        background:
+            linear-gradient(
+                180deg,
+                rgba(255,255,255,0.78),
+                rgba(239,248,252,0.82)
             );
 
-        const arrivalInput =
-            document.getElementById(
-                "arrivalFlight"
-            );
+    }
 
 
-        function onlyNumbers(input) {
+    .container {
 
-            input.addEventListener(
-                "input",
-                function () {
+        width:
+            calc(100% - 20px);
 
-                    this.value =
-                        this.value.replace(
-                            /[^0-9]/g,
-                            ""
-                        );
+        padding:
+            12px
+            0
+            40px;
 
-                }
-            );
-
-        }
+    }
 
 
-        onlyNumbers(
-            departureInput
-        );
+    .header {
 
-        onlyNumbers(
-            arrivalInput
-        );
+        padding:
+            10px
+            5px
+            20px;
 
-
-        
-
-        departureInput.addEventListener(
-            "keydown",
-            function (event) {
-
-                if (
-                    event.key === "Enter"
-                ) {
-
-                    event.preventDefault();
-
-                    arrivalInput.focus();
-
-                }
-
-            }
-        );
+    }
 
 
-        
+    .title {
 
-        arrivalInput.addEventListener(
-            "keydown",
-            function (event) {
+        font-size:
+            26px;
 
-                if (
-                    event.key === "Enter"
-                ) {
-
-                    event.preventDefault();
-
-                    document
-                        .getElementById(
-                            "checkBtn"
-                        )
-                        .click();
-
-                }
-
-            }
-        );
-
-    </script>
-
-</body>
-
-</html>
+    }
 
 
+    .subtitle {
 
+        font-size:
+            9.5px;
+
+        line-height:
+            1.5;
+
+    }
+
+
+    .upload-section {
+
+        flex-direction:
+            column;
+
+        align-items:
+            stretch;
+
+    }
+
+
+    .upload-button {
+
+        width:
+            100%;
+
+    }
+
+
+    .file-name {
+
+        width:
+            100%;
+
+        max-width:
+            none;
+
+        text-align:
+            center;
+
+    }
+
+
+    .status {
+
+        padding:
+            12px;
+
+        font-size:
+            11px;
+
+    }
+
+
+    .search-section {
+
+        grid-template-columns:
+            1fr;
+
+        gap:
+            10px;
+
+        padding:
+            17px;
+
+        border-radius:
+            17px;
+
+    }
+
+
+    .search-box label {
+
+        font-size:
+            11px;
+
+    }
+
+
+    .input-wrapper {
+
+        height:
+            58px;
+
+    }
+
+
+    .prefix {
+
+        width:
+            56px;
+
+    }
+
+
+    .input-wrapper input {
+
+        font-size:
+            25px;
+
+    }
+
+
+    .arrow {
+
+        width:
+            100%;
+
+        height:
+            25px;
+
+        font-size:
+            25px;
+
+        transform:
+            rotate(90deg);
+
+    }
+
+
+    .check-section {
+
+        margin:
+            15px
+            0
+            20px;
+
+    }
+
+
+    .check-button {
+
+        width:
+            100%;
+
+        min-width:
+            0;
+
+    }
+
+
+    .change-result {
+
+        padding:
+            23px
+            17px;
+
+    }
+
+
+    .change-title {
+
+        font-size:
+            21px;
+
+    }
+
+
+    .result-header {
+
+        min-height:
+            66px;
+
+        padding:
+            13px
+            15px;
+
+    }
+
+
+    .result-title {
+
+        font-size:
+            16px;
+
+    }
+
+
+    .crew-member {
+
+        min-height:
+            47px;
+
+        padding:
+            9px
+            11px;
+
+    }
+
+
+    .crew-role {
+
+        width:
+            48px;
+
+    }
+
+
+    .crew-name {
+
+        font-size:
+            11.5px;
+
+        line-height:
+            1.4;
+
+    }
+
+
+    .difference-row {
+
+        align-items:
+            flex-start;
+
+        flex-wrap:
+            wrap;
+
+    }
+
+}
+
+
+/* =========================================================
+   VERY SMALL PHONE
+   ========================================================= */
+
+@media (
+    max-width: 400px
+) {
+
+    .container {
+
+        width:
+            calc(100% - 14px);
+
+    }
+
+
+    .title {
+
+        font-size:
+            23px;
+
+    }
+
+
+    .search-section {
+
+        padding:
+            13px;
+
+    }
+
+
+    .input-wrapper {
+
+        height:
+            55px;
+
+    }
+
+
+    .prefix {
+
+        width:
+            51px;
+
+        font-size:
+            15px;
+
+    }
+
+
+    .input-wrapper input {
+
+        font-size:
+            23px;
+
+    }
+
+
+    .crew-name {
+
+        font-size:
+            11px;
+
+    }
+
+}
+
+/* =========================================================
+   HAN AIRCRAFT PAIR BUTTON
+   ========================================================= */
+
+.han-pair-button {
+
+    min-width: 250px;
+
+    min-height: 50px;
+
+    padding:
+        0 28px;
+
+    border:
+        1px solid
+        #1e3a5f;
+
+    border-radius:
+        9px;
+
+    background:
+        #ffffff;
+
+    color:
+        #1e3a5f;
+
+    font-family:
+        inherit;
+
+    font-size:
+        12px;
+
+    font-weight:
+        800;
+
+    letter-spacing:
+        .5px;
+
+    cursor:
+        pointer;
+
+    box-shadow:
+        0 5px 14px
+        rgba(30,58,95,0.12);
+
+    transition:
+        .18s ease;
+
+}
+
+
+.han-pair-button:hover {
+
+    background:
+        #1e3a5f;
+
+    color:
+        #ffffff;
+
+    transform:
+        translateY(-2px);
+
+    box-shadow:
+        0 9px 20px
+        rgba(30,58,95,0.20);
+
+}
+
+
+.han-pair-button:active {
+
+    transform:
+        translateY(0);
+
+}
+
+
+/* =========================================================
+   HAN PAIR TABLE
+   ========================================================= */
+
+.han-pair-result {
+
+    width: 100%;
+
+    margin-top: 10px;
+
+    overflow-x: auto;
+
+}
+
+
+.han-pair-table {
+
+    width: 100%;
+
+    border-collapse:
+        collapse;
+
+    background:
+        #ffffff;
+
+    border:
+        1px solid
+        #dbe3ec;
+
+    font-size:
+        12px;
+
+}
+
+
+.han-pair-table th {
+
+    padding:
+        11px 10px;
+
+    background:
+        #f1f5f9;
+
+    color:
+        #334155;
+
+    border-bottom:
+        1px solid
+        #cbd5e1;
+
+    font-size:
+        11px;
+
+    font-weight:
+        800;
+
+    white-space:
+        nowrap;
+
+}
+
+
+.han-pair-table td {
+
+    padding:
+        10px;
+
+    border-bottom:
+        1px solid
+        #e5e7eb;
+
+    color:
+        #1e3a5f;
+
+    font-weight:
+        600;
+
+    white-space:
+        nowrap;
+
+    text-align:
+        center;
+
+}
+
+
+.han-pair-table tbody tr:hover {
+
+    background:
+        #f8fafc;
+
+}
+
+
+.han-pair-flight {
+
+    font-weight:
+        800;
+
+    color:
+        #e21b23;
+
+}
+
+
+.han-pair-reg {
+
+    font-weight:
+        800;
+
+    color:
+        #0f4c81;
+
+}
+
+
+.han-pair-route {
+
+    color:
+        #334155;
+
+}
+
+
+.han-pair-arr {
+
+    color:
+        #2563eb;
+
+    font-weight:
+        800;
+
+}
+
+
+.han-pair-dep {
+
+    color:
+        #16a34a;
+
+    font-weight:
+        800;
+
+}
+
+
+.han-pair-summary {
+
+    margin-bottom:
+        12px;
+
+    padding:
+        12px 14px;
+
+    border:
+        1px solid
+        #dbe3ec;
+
+    border-radius:
+        9px;
+
+    background:
+        #f8fafc;
+
+    color:
+        #334155;
+
+    font-size:
+        12px;
+
+    font-weight:
+        700;
+
+}
+
+
+.han-pair-empty {
+
+    padding:
+        20px;
+
+    text-align:
+        center;
+
+    color:
+        #64748b;
+
+}
+
+.han-pair-crew {
+    min-width: 120px;
+    max-width: 180px;
+    text-align: center !important;
+    line-height: 1.5;
+    color: #0f4c81;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: pre-line !important;
+    vertical-align: middle;
+}
+
+.flight-hover-target {
+    text-decoration: none !important;
+    border-bottom: none !important;
+    cursor: default;
+}
+
+.flight-hover-target:hover {
+    text-decoration: none !important;
+    border-bottom: none !important;
+}
+/* ================================================
+   SUPABASE AUTH LOGIN
+   ================================================ */
+.login-screen {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+}
+.login-card {
+    width: min(420px, 100%);
+    padding: 34px;
+    border: 1px solid rgba(255, 255, 255, .9);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, .9);
+    box-shadow: 0 18px 55px rgba(20, 43, 71, .2);
+    backdrop-filter: blur(16px);
+}
+.login-brand { margin-bottom: 10px; color: var(--vj-red); font-size: 13px; font-weight: 800; letter-spacing: 1px; }
+.login-card h1 { color: var(--navy); font-size: 27px; }
+.login-description { margin: 8px 0 24px; color: var(--text-light); font-size: 13px; line-height: 1.6; }
+.login-card label { display: block; margin: 15px 0 7px; color: var(--navy); font-size: 12px; font-weight: 700; }
+.login-card input { width: 100%; min-height: 46px; padding: 0 13px; border: 1px solid var(--border); border-radius: 9px; background: #fff; color: var(--text); font: inherit; outline: none; }
+.login-card input:focus { border-color: var(--vj-red); box-shadow: 0 0 0 3px rgba(226, 27, 35, .12); }
+.login-card button { width: 100%; min-height: 46px; margin-top: 22px; border: 0; border-radius: 9px; background: var(--vj-red); color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; }
+.login-card button:hover { background: var(--vj-red-dark); }
+.login-card button:disabled { opacity: .7; cursor: wait; }
+.login-message { min-height: 18px; margin-top: 12px; color: var(--danger); font-size: 12px; }
+.logout-button { margin-top: 14px; padding: 9px 14px; border: 1px solid rgba(226, 27, 35, .25); border-radius: 8px; background: rgba(255, 255, 255, .85); color: var(--vj-red); font-size: 11px; font-weight: 800; cursor: pointer; }
+.logout-button:hover { background: #fff; }
+@media (min-width: 700px) { .logout-button { position: absolute; top: 16px; right: 16px; } .header { position: relative; } }
+
+[hidden] { display: none !important; }
 
