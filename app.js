@@ -17,8 +17,11 @@ const statusBox = document.getElementById("status");
 const departureInput = document.getElementById("departureFlight");
 const arrivalInput = document.getElementById("arrivalFlight");
 const checkBtn = document.getElementById("checkBtn");
+const memberIdInput = document.getElementById("memberEmployeeId");
+const memberCheckBtn = document.getElementById("memberCheckBtn");
 const resultBox = document.getElementById("result");
 const hanPairBtn = document.getElementById("hanPairBtn");
+const baseSelect = document.getElementById("baseSelect");
 const loginScreen = document.getElementById("loginScreen");
 const loginForm = document.getElementById("loginForm");
 const loginUsername = document.getElementById("loginUsername");
@@ -27,7 +30,181 @@ const loginButton = document.getElementById("loginButton");
 const loginMessage = document.getElementById("loginMessage");
 const appContent = document.getElementById("appContent");
 const logoutBtn = document.getElementById("logoutBtn");
+const baseDropdown = document.getElementById("baseDropdown");
+const baseToggle = document.getElementById("baseToggle");
+const baseMenu = document.getElementById("baseMenu");
+const baseCurrent = document.getElementById("baseCurrent");
+const scheduleTimeSelect = document.getElementById("scheduleTimeSelect");
+const timeDropdown = document.getElementById("timeDropdown");
+const timeToggle = document.getElementById("timeToggle");
+const timeMenu = document.getElementById("timeMenu");
+const timeCurrent = document.getElementById("timeCurrent");
 
+function getSelectedBases() {
+    const selected = Array.from(baseSelect?.selectedOptions || []).map(option => option.value);
+    return selected.length ? selected : ["HAN"];
+}
+
+function getSelectedTimeRanges() {
+    const selected = Array.from(scheduleTimeSelect?.selectedOptions || []).map(option => option.value);
+    return selected.length && !selected.includes("all") ? selected : ["all"];
+}
+
+function closeBaseMenu() {
+    if (!baseMenu || !baseToggle) return;
+    baseMenu.hidden = true;
+    baseToggle.setAttribute("aria-expanded", "false");
+}
+
+function renderBaseMenu() {
+    if (!baseSelect || !baseMenu || !baseCurrent) return;
+
+    const selected = new Set(getSelectedBases());
+    const values = Array.from(selected);
+    baseCurrent.textContent = values.length === 1 ? values[0] : `${values.length} BASES`;
+    baseMenu.innerHTML = Array.from(baseSelect.options, option => `
+        <button class="base-option${selected.has(option.value) ? " is-selected" : ""}"
+            type="button" role="option" aria-selected="${selected.has(option.value)}"
+            data-value="${escapeHtml(option.value)}">
+            <span>${escapeHtml(option.textContent)}</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7" /></svg>
+        </button>
+    `).join("");
+}
+
+if (baseDropdown && baseToggle && baseMenu && baseSelect) {
+    renderBaseMenu();
+
+    baseToggle.addEventListener("click", () => {
+        const opening = baseMenu.hidden;
+        if (opening) renderBaseMenu();
+        baseMenu.hidden = !opening;
+        baseToggle.setAttribute("aria-expanded", String(opening));
+    });
+
+    baseMenu.addEventListener("click", event => {
+        const menuOption = event.target.closest?.(".base-option");
+        if (!menuOption) return;
+
+        const option = Array.from(baseSelect.options).find(item => item.value === menuOption.dataset.value);
+        if (!option) return;
+        option.selected = !option.selected;
+        if (!Array.from(baseSelect.selectedOptions).length) {
+            const hanOption = Array.from(baseSelect.options).find(item => item.value === "HAN");
+            if (hanOption) hanOption.selected = true;
+        }
+        baseSelect.dispatchEvent(new Event("change", { bubbles: true }));
+        Array.from(baseMenu.querySelectorAll(".base-option")).find(item => item.dataset.value === option.value)?.focus();
+    });
+
+    baseSelect.addEventListener("change", () => {
+        renderBaseMenu();
+        showBaseAircraftPairs();
+    });
+
+    baseToggle.addEventListener("keydown", event => {
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+        event.preventDefault();
+        renderBaseMenu();
+        baseMenu.hidden = false;
+        baseToggle.setAttribute("aria-expanded", "true");
+        Array.from(baseMenu.querySelectorAll(".base-option")).find(option => option.dataset.value === getSelectedBases()[0])?.focus();
+    });
+
+    baseMenu.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closeBaseMenu();
+            baseToggle.focus();
+        }
+    });
+
+    document.addEventListener("click", event => {
+        const path = event.composedPath?.() || [];
+        if (!path.includes(baseDropdown) && !baseDropdown.contains(event.target)) closeBaseMenu();
+    });
+}
+
+function closeTimeMenu() {
+    if (!timeMenu || !timeToggle) return;
+    timeMenu.hidden = true;
+    timeToggle.setAttribute("aria-expanded", "false");
+}
+
+function renderTimeMenu() {
+    if (!scheduleTimeSelect || !timeMenu || !timeCurrent) return;
+
+    const selected = new Set(getSelectedTimeRanges());
+    const labels = { all: "ALL", before12: "00–12", "12to20": "12–20", after20: "20+" };
+    const values = Array.from(selected);
+    timeCurrent.textContent = values.length === 1
+        ? labels[values[0]] || "ALL"
+        : `${values.length} KHUNG`;
+    timeMenu.innerHTML = Array.from(scheduleTimeSelect.options, option => `
+        <button class="base-option${selected.has(option.value) ? " is-selected" : ""}"
+            type="button" role="option" aria-selected="${selected.has(option.value)}"
+            data-value="${escapeHtml(option.value)}">
+            <span>${escapeHtml(option.textContent)}</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7" /></svg>
+        </button>
+    `).join("");
+}
+
+if (timeDropdown && timeToggle && timeMenu && scheduleTimeSelect) {
+    renderTimeMenu();
+
+    timeToggle.addEventListener("click", () => {
+        const opening = timeMenu.hidden;
+        if (opening) renderTimeMenu();
+        timeMenu.hidden = !opening;
+        timeToggle.setAttribute("aria-expanded", String(opening));
+    });
+
+    timeMenu.addEventListener("click", event => {
+        const menuOption = event.target.closest?.(".base-option");
+        if (!menuOption) return;
+
+        const option = Array.from(scheduleTimeSelect.options).find(item => item.value === menuOption.dataset.value);
+        if (!option) return;
+
+        if (option.value === "all") {
+            Array.from(scheduleTimeSelect.options).forEach(item => { item.selected = item.value === "all"; });
+        } else {
+            const allOption = Array.from(scheduleTimeSelect.options).find(item => item.value === "all");
+            if (allOption) allOption.selected = false;
+            option.selected = !option.selected;
+            if (!Array.from(scheduleTimeSelect.selectedOptions).length && allOption) allOption.selected = true;
+        }
+
+        scheduleTimeSelect.dispatchEvent(new Event("change", { bubbles: true }));
+        Array.from(timeMenu.querySelectorAll(".base-option")).find(item => item.dataset.value === option.value)?.focus();
+    });
+
+    scheduleTimeSelect.addEventListener("change", () => {
+        renderTimeMenu();
+        showBaseAircraftPairs();
+    });
+
+    timeToggle.addEventListener("keydown", event => {
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+        event.preventDefault();
+        renderTimeMenu();
+        timeMenu.hidden = false;
+        timeToggle.setAttribute("aria-expanded", "true");
+        Array.from(timeMenu.querySelectorAll(".base-option")).find(option => option.dataset.value === getSelectedTimeRanges()[0])?.focus();
+    });
+
+    timeMenu.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closeTimeMenu();
+            timeToggle.focus();
+        }
+    });
+
+    document.addEventListener("click", event => {
+        const path = event.composedPath?.() || [];
+        if (!path.includes(timeDropdown) && !timeDropdown.contains(event.target)) closeTimeMenu();
+    });
+}
 function readCrewWebSession() {
     try {
         const saved = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || "null");
@@ -917,51 +1094,18 @@ function parseCrewList(
 // NORMALIZE FLIGHT NUMBER
 // =========================================================
 
-function normalizeFlightNumber(
-    value
-) {
+function normalizeFlightNumber(value) {
+    let text = String(value ?? "").trim().toUpperCase();
+    text = text.replace(/^VJ/, "").replace(/\s+/g, "").replace(/\*+$/, "");
+    text = text.replace(/^(\d+)[A-Z]+$/, "$1");
 
-    let text =
-        String(
-            value ?? ""
-        ).trim().toUpperCase();
-
-
-    text =
-        text.replace(
-            /^VJ/,
-            ""
-        );
-
-
-    text =
-        text.replace(
-            /\s+/g,
-            ""
-        );
-
-
-    if (
-        /^\d+\.0$/.test(
-            text
-        )
-    ) {
-
-        text =
-            text.replace(
-                ".0",
-                ""
-            );
-
+    if (/^\d+\.0$/.test(text)) {
+        text = text.slice(0, -2);
     }
 
-
     return text;
-
 }
 
-
-// =========================================================
 // NORMALIZE AIRPORT
 // =========================================================
 
@@ -1162,29 +1306,18 @@ function findFlight(
     }
 
 
-    if (
-        options.fromHAN === true
-    ) {
+    const requestedBases = Array.isArray(options.fromBases)
+        ? options.fromBases
+        : [options.fromBase || (options.fromHAN === true ? "HAN" : "")].filter(Boolean);
 
-        const hanFlight =
-            candidates.find(
-                flight =>
+    if (requestedBases.length) {
+        const baseFlight = candidates.find(
+            flight => requestedBases.includes(normalizeAirport(flight.dep))
+        );
 
-                    normalizeAirport(
-                        flight.dep
-                    ) === "HAN"
-
-            );
-
-
-        if (
-            hanFlight
-        ) {
-
-            return hanFlight;
-
+        if (baseFlight) {
+            return baseFlight;
         }
-
     }
 
 
@@ -1597,155 +1730,77 @@ function parseTime(
 // GET FLIGHT DATE + TIME
 // =========================================================
 
-function getFlightDateTime(
-    flight
-) {
+function getOvernightDayOffset(departureTime, arrivalTime) {
+    if (!departureTime || !arrivalTime) return 0;
 
-    if (
-        !flight
-    ) {
+    const departureMinutes = departureTime.hour * 60 + departureTime.minute;
+    const arrivalMinutes = arrivalTime.hour * 60 + arrivalTime.minute;
 
-        return NaN;
-
-    }
-
-
-    let time =
-        flight.etd;
-
-
-    if (
-        time === "" ||
-        time === null ||
-        time === undefined
-    ) {
-
-        time =
-            flight.std;
-
-    }
-
-
-    const date =
-        parseDate(
-            flight.date
-        );
-
-
-    const parsedTime =
-        parseTime(
-            time
-        );
-
-
-    if (
-        !date ||
-        !parsedTime
-    ) {
-
-        return NaN;
-
-    }
-
-
-    return new Date(
-
-        date.year,
-
-        date.month - 1,
-
-        date.day,
-
-        parsedTime.hour,
-
-        parsedTime.minute,
-
-        0,
-
-        0
-
-    ).getTime();
-
+    return departureMinutes - arrivalMinutes > 12 * 60 ? 1 : 0;
 }
 
+function getFlightDateTime(flight) {
+    if (!flight) return NaN;
+
+    const hasEtd = flight.etd !== "" && flight.etd !== null && flight.etd !== undefined;
+    const time = hasEtd ? flight.etd : flight.std;
+    const date = parseDate(flight.date);
+    const parsedTime = parseTime(time);
+
+    if (!date || !parsedTime) return NaN;
+
+    const dayOffset = hasEtd
+        ? getOvernightDayOffset(parseTime(flight.std), parsedTime)
+        : 0;
+
+    return new Date(
+        date.year,
+        date.month - 1,
+        date.day + dayOffset,
+        parsedTime.hour,
+        parsedTime.minute,
+        0,
+        0
+    ).getTime();
+}
 
 // =========================================================
 // GET SPECIFIC FLIGHT DATETIME
 // =========================================================
 
-function getFlightDateTimeByField(
-    flight,
-    field
-) {
+function getFlightDateTimeByField(flight, field) {
+    if (!flight) return NaN;
 
-    if (
-        !flight
-    ) {
+    const time = flight[field];
+    if (time === "" || time === null || time === undefined) return NaN;
 
-        return NaN;
+    const date = parseDate(flight.date);
+    const parsedTime = parseTime(time);
+    if (!date || !parsedTime) return NaN;
 
+    let dayOffset = 0;
+    if (field === "sta") {
+        dayOffset = getOvernightDayOffset(parseTime(flight.std), parsedTime);
+    } else if (field === "eta") {
+        const scheduledDeparture = parseTime(flight.std);
+        const estimatedDeparture = flight.etd ? parseTime(flight.etd) : scheduledDeparture;
+        const departureDayOffset = flight.etd
+            ? getOvernightDayOffset(scheduledDeparture, estimatedDeparture)
+            : 0;
+        dayOffset = departureDayOffset + getOvernightDayOffset(estimatedDeparture, parsedTime);
     }
-
-
-    let time =
-        flight[field];
-
-
-    if (
-        time === "" ||
-        time === null ||
-        time === undefined
-    ) {
-
-        return NaN;
-
-    }
-
-
-    const date =
-        parseDate(
-            flight.date
-        );
-
-
-    const parsedTime =
-        parseTime(
-            time
-        );
-
-
-    if (
-        !date ||
-        !parsedTime
-    ) {
-
-        return NaN;
-
-    }
-
 
     return new Date(
-
         date.year,
-
         date.month - 1,
-
-        date.day,
-
+        date.day + dayOffset,
         parsedTime.hour,
-
         parsedTime.minute,
-
         0,
-
         0
-
     ).getTime();
-
 }
 
-
-// =========================================================
 // FIND CREW SOURCE
 // =========================================================
 
@@ -2037,7 +2092,7 @@ function comparePair(
         findFlight(
             fromNumber,
             {
-                fromHAN: true
+                fromBases: getSelectedBases()
             }
         );
 
@@ -2505,7 +2560,7 @@ function showCrewSource(
         findFlight(
             flightNumber,
             {
-                fromHAN: true
+                fromBases: getSelectedBases()
             }
         );
 
@@ -2555,10 +2610,10 @@ function showCrewSource(
         );
 
 
-    renderCrewSourceResult(
-        flight,
-        sources
-    );
+    const departureBase = normalizeAirport(flight.dep);
+    const crewBaseLabel = departureBase === "HAN" ? "HN" : (departureBase || "HN");
+
+    renderCrewSourceResult(flight, sources, crewBaseLabel);
 
 }
 
@@ -2567,10 +2622,7 @@ function showCrewSource(
 // RENDER CREW SOURCE
 // =========================================================
 
-function renderCrewSourceResult(
-    flight,
-    sources
-) {
+function renderCrewSourceResult(flight, sources, baseLabel = "HN") {
 
     const groups =
         new Map();
@@ -2585,7 +2637,7 @@ function renderCrewSourceResult(
                     ? "VJ" +
                       item.source.flight
 
-                    : "HN";
+                    : baseLabel;
 
 
             if (
@@ -2638,7 +2690,7 @@ function renderCrewSourceResult(
 
 
             const isHN =
-                key === "HN";
+                key === baseLabel;
 
 
             summary += `
@@ -2696,7 +2748,7 @@ function renderCrewSourceResult(
                     ? "VJ" +
                       item.source.flight
 
-                    : "HN";
+                    : baseLabel;
 
 
             detail += `
@@ -2735,7 +2787,7 @@ function renderCrewSourceResult(
                             font-size:12px;
                             font-weight:800;
                             color:${
-                                source === "HN"
+                                source === baseLabel
                                     ? "#64748b"
                                     : "#e21b23"
                             };
@@ -2767,7 +2819,7 @@ function renderCrewSourceResult(
                     <div class="result-title">
 
                         TỔ BAY VJ${escapeHtml(
-                            flight.flight
+                            (flight.originalFlight ?? flight.flight)
                         )}
 
                     </div>
@@ -3388,6 +3440,64 @@ if (
 }
 
 
+function searchCrewMemberFlights() {
+    const employeeId = String(memberIdInput?.value ?? "").replace(/\D/g, "");
+
+    if (!flights.length) {
+        showError("Vui lòng tải file Crew List trước.");
+        return;
+    }
+
+    if (!employeeId) {
+        showError("Vui lòng nhập mã nhân viên.");
+        memberIdInput?.focus();
+        return;
+    }
+
+    const employeeCodePattern = new RegExp("(^|\\D)" + employeeId + "(?=\\D|$)");
+    const matches = flights.filter(flight =>
+        Array.isArray(flight.crew) &&
+        flight.crew.some(crew => employeeCodePattern.test(String(crew.name ?? "")))
+    );
+
+    if (!matches.length) {
+        resultBox.innerHTML = `
+            <div class="member-search-empty">
+                Không tìm thấy mã nhân viên <strong>${escapeHtml(employeeId)}</strong> trong Crew List.
+            </div>
+        `;
+        return;
+    }
+
+    matches.sort((a, b) => {
+        const aTime = getFlightDateTime(a);
+        const bTime = getFlightDateTime(b);
+        return Number.isFinite(aTime) && Number.isFinite(bTime) ? aTime - bTime : 0;
+    });
+
+    resultBox.innerHTML = `
+        <section class="member-search-result">
+            <header class="member-search-result-header">
+                <div>
+                    <h2>CHUYẾN BAY CỦA NHÂN VIÊN ${escapeHtml(employeeId)}</h2>
+                    <span>${matches.length} chuyến bay</span>
+                </div>
+            </header>
+            <div class="member-flight-list">
+                ${matches.map(flight => `
+                    <article class="member-flight-item">
+                        <div class="member-flight-topline">
+                            <strong>VJ${escapeHtml(String(flight.originalFlight ?? flight.flight).trim())}</strong>
+                            <span>${escapeHtml(formatShortDate(flight))}</span>
+                        </div>
+                        <div class="member-flight-route">${escapeHtml(flight.dep || "—")} → ${escapeHtml(flight.arr || "—")}</div>
+                        <div class="member-flight-times">STD ${escapeHtml(formatFlightTime(flight, "std"))} <span>·</span> STA ${escapeHtml(formatFlightTime(flight, "sta"))}</div>
+                    </article>
+                `).join("")}
+            </div>
+        </section>
+    `;
+}
 // =========================================================
 // CHECK BUTTON
 // =========================================================
@@ -3404,6 +3514,21 @@ if (
 }
 
 
+if (memberCheckBtn) {
+    memberCheckBtn.addEventListener("click", searchCrewMemberFlights);
+}
+
+if (memberIdInput) {
+    memberIdInput.addEventListener("input", () => {
+        memberIdInput.value = memberIdInput.value.replace(/\D/g, "");
+    });
+    memberIdInput.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            searchCrewMemberFlights();
+        }
+    });
+}
 // =========================================================
 // ONLY NUMBER INPUT
 // =========================================================
@@ -3452,7 +3577,7 @@ onlyNumberInput(
 //
 // =========================================================
 
-function getHANAircraftPairs() {
+function getBaseAircraftPairs(base) {
 
     // -----------------------------------------------------
     // ARRIVALS TO HAN
@@ -3473,7 +3598,7 @@ function getHANAircraftPairs() {
 
                     normalizeAirport(
                         flight.arr
-                    ) === "HAN"
+                    ) === base
 
                     &&
 
@@ -3513,7 +3638,7 @@ function getHANAircraftPairs() {
 
                     normalizeAirport(
                         flight.dep
-                    ) === "HAN"
+                    ) === base
 
                     &&
 
@@ -4022,10 +4147,7 @@ function formatAircraftType(
 // GET CREW SOURCE LABEL
 // =========================================================
 
-function getCrewSourceLabel(
-    flight,
-    crew
-) {
+function getCrewSourceLabel(flight, crew, baseLabel = "HN") {
 
     const source =
         findSourceForCrew(
@@ -4034,11 +4156,13 @@ function getCrewSourceLabel(
         );
 
 
-    return source
-        ? String(
-            source.flight
-        )
-        : "HN";
+    const sourceLabel = source
+        ? String(source.flight)
+        : baseLabel;
+
+    return sourceLabel === "HN" && baseLabel !== "HN"
+        ? baseLabel
+        : sourceLabel;
 
 }
 
@@ -4048,11 +4172,7 @@ function getCrewSourceLabel(
 // =========================================================
 // =========================================================
 
-function getHANCrewResult(
-    arrival,
-    departure,
-    isPair
-) {
+function getHANCrewResult(arrival, departure, isPair, baseLabel = "HN") {
 
     if (
         !departure ||
@@ -4074,9 +4194,7 @@ function getHANCrewResult(
         !arrival
     ) {
 
-        return buildCrewSourceSummary(
-            departure
-        );
+        return buildCrewSourceSummary(departure, baseLabel);
 
     }
 
@@ -4086,9 +4204,7 @@ function getHANCrewResult(
         !arrival.crew.length
     ) {
 
-        return buildCrewSourceSummary(
-            departure
-        );
+        return buildCrewSourceSummary(departure, baseLabel);
 
     }
 
@@ -4149,9 +4265,7 @@ function getHANCrewResult(
     // -----------------------------------------------------
     // -----------------------------------------------------
 
-    return buildCrewSourceSummary(
-        departure
-    );
+    return buildCrewSourceSummary(departure, baseLabel);
 
 }
 
@@ -4160,7 +4274,7 @@ function getHANCrewResult(
 // BUILD CREW SOURCE SUMMARY
 // =========================================================
 
-function buildCrewSourceSummary(flight) {
+function buildCrewSourceSummary(flight, baseLabel = "HN") {
 
     if (
         !flight ||
@@ -4171,7 +4285,7 @@ function buildCrewSourceSummary(flight) {
     }
 
 
-    let hasHN = false;
+    let hasBaseCrew = false;
 
 
 
@@ -4185,7 +4299,8 @@ function buildCrewSourceSummary(flight) {
             const source =
                 getCrewSourceLabel(
                     flight,
-                    crew
+                    crew,
+                    baseLabel
                 );
 
 
@@ -4193,10 +4308,10 @@ function buildCrewSourceSummary(flight) {
             
              */
             if (
-                source === "HN"
+                source === baseLabel
             ) {
 
-                hasHN = true;
+                hasBaseCrew = true;
 
                 return;
 
@@ -4282,7 +4397,7 @@ function buildCrewSourceSummary(flight) {
      */
 
     if (
-        !hasHN &&
+        !hasBaseCrew &&
         sourceGroups.size === 1
     ) {
 
@@ -4299,8 +4414,8 @@ function buildCrewSourceSummary(flight) {
 
     const parts = [];
 
-if (hasHN) {
-    parts.push("HN");
+if (hasBaseCrew) {
+    parts.push(baseLabel);
 }
 
 sourceGroups.forEach(
@@ -4387,7 +4502,38 @@ return parts.length
 // SHOW HAN AIRCRAFT PAIRS
 // =========================================================
 
-function showHANAircraftPairs() {
+function getScheduleDateKey(flight) {
+    const date = parseDate(flight?.date);
+    return date ? date.year * 10000 + date.month * 100 + date.day : null;
+}
+
+function isDepartureInTimeRange(departure, range, firstDateKey) {
+    if (!range || range === "all") return true;
+
+    const time = parseTime(departure?.std);
+    if (!time) return false;
+
+    const minutes = time.hour * 60 + time.minute;
+    const dateKey = getScheduleDateKey(departure);
+
+    if (range === "before12") {
+        return minutes < 12 * 60 && dateKey === firstDateKey;
+    }
+    if (range === "12to20") {
+        return minutes >= 12 * 60 && minutes < 20 * 60;
+    }
+    if (range === "after20") {
+        const afterMidnightCarryover =
+            minutes < 12 * 60 && dateKey !== null && firstDateKey !== null && dateKey > firstDateKey;
+        return minutes >= 20 * 60 || afterMidnightCarryover;
+    }
+
+    return true;
+}
+function showBaseAircraftPairs() {
+
+    const selectedBases = getSelectedBases();
+    const base = selectedBases.join(" + ");
 
     if (
         !flights ||
@@ -4403,8 +4549,31 @@ function showHANAircraftPairs() {
     }
 
 
-    const results =
-        getHANAircraftPairs();
+    const selectedTimeRanges = getSelectedTimeRanges();
+
+    const timeLabel = selectedTimeRanges.includes("all")
+        ? "ALL"
+        : Array.from(scheduleTimeSelect.selectedOptions)
+            .filter(option => option.value !== "all")
+            .map(option => option.textContent)
+            .join(" + ");
+
+    const allResults = selectedBases.flatMap(selectedBase =>
+        getBaseAircraftPairs(selectedBase)
+    );
+
+    const scheduleDateKeys = allResults
+        .map(item => getScheduleDateKey(item.departure))
+        .filter(key => key !== null);
+
+    const firstDateKey = scheduleDateKeys.length ? Math.min(...scheduleDateKeys) : null;
+
+    const results = allResults.filter(item =>
+        selectedTimeRanges.includes("all") ||
+        selectedTimeRanges.some(range =>
+            isDepartureInTimeRange(item.departure, range, firstDateKey)
+        )
+    );
 
 
     if (
@@ -4418,7 +4587,7 @@ function showHANAircraftPairs() {
             >
 
                 Không tìm thấy chuyến bay
-                xuất phát từ HAN.
+                xuất phát từ ${escapeHtml(base)} trong khung giờ ${escapeHtml(timeLabel)}.
 
             </div>
 
@@ -4486,11 +4655,7 @@ function showHANAircraftPairs() {
             // -------------------------------------------------
 
             const crewDisplay =
-                getHANCrewResult(
-                    arrival,
-                    departure,
-                    item.isPair
-                );
+                getHANCrewResult(arrival, departure, item.isPair, normalizeAirport(departure.dep) === "HAN" ? "HN" : normalizeAirport(departure.dep));
 
 
             let flightDisplay =
@@ -4629,8 +4794,9 @@ function showHANAircraftPairs() {
         class="flight-hover-target"
         data-flight="${escapeHtml(String(departure.flight))}"
         data-date="${escapeHtml(String(departure.date ?? ""))}"
-        style="cursor:default;text-decoration:none;"
-    >${escapeHtml("VJ" + departure.flight)}</span>
+        data-dep="${escapeHtml(String(departure.dep ?? ""))}"
+        style="cursor:pointer;text-decoration:none;"
+    >${escapeHtml("VJ" + String(departure.originalFlight ?? departure.flight).trim())}</span>
 </td>
 
 
@@ -4718,7 +4884,7 @@ function showHANAircraftPairs() {
             >
 
                 ✈️ CÁC CHUYẾN BAY
-                XUẤT PHÁT TỪ HAN
+                XUẤT PHÁT TỪ ${escapeHtml(base)}<br><small>KHUNG GIỜ: ${escapeHtml(timeLabel)}</small>
 
                 <br>
 
@@ -4813,20 +4979,19 @@ function showHANAircraftPairs() {
 // =========================================================
 
 (function initFlightArrivalTooltip() {
-
     if (window.flightArrivalTooltipInitialized) return;
     window.flightArrivalTooltipInitialized = true;
 
     const tooltip = document.createElement("div");
-
     tooltip.id = "flightArrivalTooltip";
-
     tooltip.style.cssText = `
         display:none;
         position:fixed;
         z-index:2147483647;
         min-width:220px;
-        max-width:300px;
+        max-width:320px;
+        max-height:70vh;
+        overflow:auto;
         padding:12px 15px;
         background:#17212b;
         color:white;
@@ -4836,162 +5001,95 @@ function showHANAircraftPairs() {
         font:13px/1.6 Arial,sans-serif;
         pointer-events:none;
     `;
-
     document.body.appendChild(tooltip);
 
+    function findTargetFlight(target) {
+        const number = normalizeFlightNumber(target.dataset.flight || "");
+        const dateValue = (target.dataset.date || "").trim();
+        const dep = normalizeAirport(target.dataset.dep || "");
+        const matches = flights.filter(flight => normalizeFlightNumber(flight.flight) === number);
+
+        return matches.find(flight =>
+            String(flight.date ?? "").trim() === dateValue &&
+            (!dep || normalizeAirport(flight.dep) === dep)
+        ) || matches.find(flight =>
+            String(flight.date ?? "").trim() === dateValue
+        ) || (matches.length === 1 ? matches[0] : null);
+    }
 
     function showTooltip(target, event) {
-
         const row = target.closest("tr");
-
-        const crewText =
-            row?.querySelector(".han-pair-crew")?.textContent || "";
-
+        const crewText = row?.querySelector(".han-pair-crew")?.textContent || "";
         const dateValue = target.dataset.date || "";
-
-        
-
-        const numbers = [
-            ...crewText.matchAll(/\b(?:VJ)?(\d{2,4})\b/gi)
-        ]
-        .map(match => normalizeFlightNumber(match[1]))
-        .filter((value, index, array) =>
-            value && array.indexOf(value) === index
-        );
+        const numbers = [...crewText.matchAll(/\b(?:VJ)?(\d{2,4})\b/gi)]
+            .map(match => normalizeFlightNumber(match[1]))
+            .filter((value, index, array) => value && array.indexOf(value) === index);
+        const targetFlight = findTargetFlight(target);
 
         const details = numbers.map(number => {
+            const matches = flights.filter(flight => normalizeFlightNumber(flight.flight) === number);
+            const flight = matches.find(item =>
+                String(item.date ?? "").trim() === dateValue.trim()
+            ) || (matches.length === 1 ? matches[0] : null);
 
-            const matches = flights.filter(f =>
-                normalizeFlightNumber(f.flight) === number
-            );
-
-            const flight =
-                matches.find(f =>
-                    String(f.date ?? "").trim() === dateValue.trim()
-                ) ||
-                (matches.length === 1 ? matches[0] : null);
-
-            let time = "Không tìm thấy";
-
-            let route = "";
-
-            if (flight) {
-
-                const eta = formatFlightTime(flight, "eta");
-
-                time = eta !== "--:--"
-                    ? eta
-                    : formatFlightTime(flight, "sta");
-
-                route = `${flight.dep || ""} → ${flight.arr || ""}`;
-            }
-
+            const time = flight
+                ? (formatFlightTime(flight, "eta") !== "--:--"
+                    ? formatFlightTime(flight, "eta")
+                    : formatFlightTime(flight, "sta"))
+                : "Không tìm thấy";
+            const route = flight ? `${flight.dep || ""} → ${flight.arr || ""}` : "";
             return { number, time, route };
         });
 
-
-        tooltip.innerHTML = `
-            <div style="
-                font-weight:bold;
-                font-size:13px;
-                margin-bottom:8px;
-                color:#7dd3fc;
-            ">
-                FLIGHT ARRIVAL INFORMATION
-            </div>
-
-            ${
-                details.length
-                ? details.map(item => `
-                    <div style="
-                        display:flex;
-                        justify-content:space-between;
-                        align-items:center;
-                        gap:15px;
-                        padding:6px 0;
-                        border-top:1px solid #475569;
-                    ">
-                        <div>
-                            <strong>VJ${escapeHtml(item.number)}</strong>
-                            <div style="font-size:11px;color:#cbd5e1">
-                                ${escapeHtml(item.route)}
-                            </div>
-                        </div>
-
-                        <strong style="color:#86efac">
-                            ${escapeHtml(item.time)}
-                        </strong>
+        const showCrewRoster = numbers.length === 0 && targetFlight?.crew?.length;
+        const title = showCrewRoster
+            ? `TỔ ${normalizeAirport(targetFlight.dep) || (baseSelect?.value || "HAN")}`
+            : (details.length ? "FLIGHT ARRIVAL INFORMATION" : "THÔNG TIN TỔ BAY");
+        const body = details.length
+            ? details.map(item => `
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;padding:6px 0;border-top:1px solid #475569">
+                    <div><strong>VJ${escapeHtml(item.number)}</strong><div style="font-size:11px;color:#cbd5e1">${escapeHtml(item.route)}</div></div>
+                    <strong style="color:#86efac">${escapeHtml(item.time)}</strong>
+                </div>
+            `).join("")
+            : showCrewRoster
+                ? targetFlight.crew.map(member => `
+                    <div style="display:flex;gap:10px;padding:5px 0;border-top:1px solid #475569">
+                        <strong style="min-width:34px;color:#7dd3fc">${escapeHtml(member.role || "")}</strong>
+                        <span>${escapeHtml(member.name || "")}</span>
                     </div>
                 `).join("")
-                : `<div>Không tìm thấy số hiệu chuyến bay trong mô tả tổ bay.</div>`
-            }
+                : `<div>${targetFlight ? "Không có dữ liệu tổ bay cho chuyến này." : "Không tìm thấy thông tin chuyến bay."}</div>`;
 
-            <div style="
-                margin-top:8px;
-                font-size:10px;
-                color:#94a3b8;
-            ">
-                ETA ưu tiên, nếu trống sử dụng STA
-            </div>
+        tooltip.innerHTML = `
+            <div style="font-weight:bold;font-size:13px;margin-bottom:8px;color:#7dd3fc">${escapeHtml(title)}</div>
+            ${body}
+            ${details.length ? `<div style="margin-top:8px;font-size:10px;color:#94a3b8">ETA ưu tiên, nếu trống sử dụng STA</div>` : ""}
         `;
-
         tooltip.style.display = "block";
 
-        const x = event.clientX + 15;
-        const y = event.clientY + 15;
-
-        const rect = tooltip.getBoundingClientRect();
-
-        tooltip.style.left =
-            Math.max(5, Math.min(x, window.innerWidth - rect.width - 10)) + "px";
-
-        tooltip.style.top =
-            Math.max(5, Math.min(y, window.innerHeight - rect.height - 10)) + "px";
+        const rect = target.getBoundingClientRect();
+        const x = (event.clientX || rect.left) + 15;
+        const y = (event.clientY || rect.bottom) + 8;
+        const tipRect = tooltip.getBoundingClientRect();
+        tooltip.style.left = Math.max(5, Math.min(x, window.innerWidth - tipRect.width - 10)) + "px";
+        tooltip.style.top = Math.max(5, Math.min(y, window.innerHeight - tipRect.height - 10)) + "px";
     }
 
-
-    
-
-    document.addEventListener("pointerover", event => {
-
-        const target = event.target.closest(".flight-hover-target");
-
-if (!target || !resultBox.contains(target)) return;
-
-        showTooltip(target, event);
-
-    });
-
-
-    document.addEventListener("pointermove", event => {
-
-        if (tooltip.style.display !== "block") return;
-
-        const x = event.clientX + 15;
-        const y = event.clientY + 15;
-
-        const rect = tooltip.getBoundingClientRect();
-
-        tooltip.style.left =
-            Math.max(5, Math.min(x, window.innerWidth - rect.width - 10)) + "px";
-
-        tooltip.style.top =
-            Math.max(5, Math.min(y, window.innerHeight - rect.height - 10)) + "px";
-
-    });
-
-
-    document.addEventListener("pointerout", event => {
-
-        if (event.target.closest?.(".flight-hover-target")) {
-            tooltip.style.display = "none";
+    document.addEventListener("click", event => {
+        const target = event.target.closest?.(".flight-hover-target");
+        if (target && resultBox.contains(target)) {
+            event.stopPropagation();
+            showTooltip(target, event);
+            return;
         }
-
+        tooltip.style.display = "none";
     });
 
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") tooltip.style.display = "none";
+    });
 })();
-
-// =========================================================
 // HAN PAIR BUTTON EVENT
 // =========================================================
 
@@ -5001,7 +5099,7 @@ if (
 
     hanPairBtn.addEventListener(
         "click",
-        showHANAircraftPairs
+        showBaseAircraftPairs
     );
 
 }
