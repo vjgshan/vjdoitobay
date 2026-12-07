@@ -205,8 +205,46 @@
 
         </div>
 
-<div class="check-section">
-
+<section class="member-search-section" aria-label="Tra cứu thành viên tổ bay">
+    <label class="member-search-label" for="memberEmployeeId">TRA CỨU THÀNH VIÊN TỔ BAY</label>
+    <div class="member-search-controls">
+        <input id="memberEmployeeId" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="Nhập mã nhân viên">
+        <button id="memberCheckBtn" type="button">KIỂM TRA THÀNH VIÊN</button>
+    </div>
+</section>
+<div class="pair-controls">
+    <div class="base-dropdown" id="baseDropdown">
+    <button id="baseToggle" class="base-picker" type="button" aria-haspopup="listbox" aria-expanded="false">
+        <span class="base-picker-label">BASE</span>
+        <span id="baseCurrent">HAN</span>
+        <svg class="base-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+    </button>
+    <div id="baseMenu" class="base-menu" role="listbox" aria-label="Chọn base" aria-multiselectable="true" hidden></div>
+    <select id="baseSelect" class="base-native-select" multiple aria-hidden="true" tabindex="-1">
+        <option value="HAN" selected>HAN</option>
+        <option value="SGN">SGN</option>
+        <option value="DAD">DAD</option>
+        <option value="CXR">CXR</option>
+        <option value="PQC">PQC</option>
+        <option value="VCA">VCA</option>
+        <option value="HPH">HPH</option>
+        <option value="VII">VII</option>
+        <option value="DLI">DLI</option>
+        <option value="UIH">UIH</option>
+        <option value="VDO">VDO</option>
+        <option value="HUI">HUI</option>
+        <option value="TBB">TBB</option>
+        <option value="PXU">PXU</option>
+        <option value="VCL">VCL</option>
+        <option value="THD">THD</option>
+        <option value="DIN">DIN</option>
+        <option value="VCS">VCS</option>
+        <option value="CAH">CAH</option>
+        <option value="BMV">BMV</option>
+        <option value="VKG">VKG</option>
+    </select>
+</div>
+    <div class="check-section">
     <button
         id="hanPairBtn"
         class="han-pair-button"
@@ -216,8 +254,22 @@
     </button>
 
 </div>
-       
-        <section
+<div class="base-dropdown time-dropdown" id="timeDropdown">
+    <button id="timeToggle" class="base-picker time-picker" type="button" aria-haspopup="listbox" aria-expanded="false">
+        <span class="base-picker-label">GIỜ</span>
+        <span id="timeCurrent">ALL</span>
+        <svg class="base-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+    </button>
+    <div id="timeMenu" class="base-menu time-menu" role="listbox" aria-label="Chọn nhiều khung giờ" aria-multiselectable="true" hidden></div>
+    <select id="scheduleTimeSelect" class="base-native-select" multiple aria-hidden="true" tabindex="-1">
+        <option value="all" selected>ALL</option>
+        <option value="before12">ĐẦU NGÀY – 12:00</option>
+        <option value="12to20">12:00 – 20:00</option>
+        <option value="after20">20:00 – CUỐI NGÀY</option>
+    </select>
+</div>
+</div>
+<section
             id="result"
             class="result"
         >
