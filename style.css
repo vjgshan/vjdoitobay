@@ -2353,3 +2353,98 @@ body::after {
         width: 100%;
     }
 }
+/* Keep the compact controls aligned like desktop on phone screens. */
+@media (max-width: 700px) {
+    .member-search-section {
+        padding: 12px;
+        margin-bottom: 18px;
+    }
+
+    .member-search-controls {
+        flex-direction: row;
+        gap: 8px;
+    }
+
+    .member-search-controls input {
+        height: 42px;
+        padding: 0 10px;
+        font-size: 13px;
+    }
+
+    .member-search-controls button {
+        flex: 0 0 158px;
+        width: auto;
+        min-width: 0;
+        min-height: 42px;
+        padding: 0 8px;
+        font-size: 9px;
+        letter-spacing: 0;
+        white-space: nowrap;
+    }
+
+    .pair-controls {
+        width: 100%;
+        flex-wrap: nowrap;
+        gap: 7px;
+        margin: 12px 0;
+    }
+
+    .pair-controls > .base-dropdown,
+    .pair-controls > .time-dropdown {
+        flex: 0 0 auto;
+    }
+
+    .pair-controls .base-picker {
+        min-height: 44px;
+        gap: 5px;
+        padding: 0 8px;
+        font-size: 10px;
+    }
+
+    .pair-controls .time-picker {
+        min-width: 0;
+        width: 90px;
+        justify-content: center;
+    }
+
+    .pair-controls > .check-section {
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 0;
+    }
+
+    .pair-controls > .check-section .han-pair-button {
+        width: 100%;
+        min-width: 0;
+        min-height: 48px;
+        padding: 0 5px;
+        font-size: 9px;
+        letter-spacing: 0;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 360px) {
+    .member-search-controls button {
+        flex-basis: 136px;
+        font-size: 8px;
+    }
+
+    .pair-controls {
+        gap: 4px;
+    }
+
+    .pair-controls .base-picker {
+        gap: 3px;
+        padding: 0 6px;
+        font-size: 9px;
+    }
+
+    .pair-controls .time-picker {
+        width: 78px;
+    }
+
+    .pair-controls > .check-section .han-pair-button {
+        font-size: 8px;
+    }
+}
